@@ -1,37 +1,67 @@
-# BharatBox Umbrel community app store (ready to publish, not yet published)
+<div align="center">
 
-Built 26 Dec 2026 from `umbrel-packaging-plan.md`. GHCR images are public + multi-arch:
-- `ghcr.io/itspsr/bharatbox-app:v3.0.0-beta.1@sha256:d1f20d7e063e01178d858ca8722c2fffa8146e976471bb503ccc43e11cac5522`
-- `ghcr.io/itspsr/bharatbox-storage:v3.0.0-beta.1@sha256:1066451269e4150d451eee3d879fbc0242f5199700429e465aed39e0bf41cd12`
-- Third-party pins fetched from Docker Hub registry 26 Dec 2026: `postgres:17@sha256:00bac32e…`, `redis:8-alpine@sha256:7c001f90…`, `node:24-bookworm-slim@sha256:57701ab7…` (all amd64+arm64).
+<img src="assets/icon.png" alt="BharatBox" width="96" height="96" />
 
-## Structure
-```text
-umbrel-app-store.yml          # store id: itspsr
-itspsr-bharatbox/
-  umbrel-app.yml              # manifest, port 8931, category files
-  docker-compose.yml          # digest-pinned, app_proxy, bind mounts under ${APP_DATA_DIR}/data
-  exports.sh                  # derive_entropy secrets (db/s3/auth/redis)
-  data/{db,objects,redis,credentials/{db,storage,auth,push}}/.gitkeep
-assets/{icon.png,gallery-1..3.webp}
-```
+# BharatBox for Umbrel
 
-## Decisions
-- Community store first (official store gate: established apps); app id prefixed `itspsr-bharatbox`.
-- Secrets: plan option (a) — keep `initialize`, feed derived values as env; VAPID keys generated once, persisted under data/credentials/push.
-- Redis gets a derived password (shared Umbrel network is untrusted); worker REDIS_URL updated.
-- `PROXY_AUTH_WHITELIST: "/api/*"` so mobile/desktop clients (no Umbrel cookie) can reach the API; BharatBox's own auth protects those routes. Web UI stays behind Umbrel login.
-- `PUBLIC_ORIGIN: http://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}`.
-- Icon/gallery URLs assume the store repo is `github.com/itspsr/umbrel-app-store` on branch `master` — adjust if the repo name/branch differs.
+**Your family's private cloud — photos, files, and more, on your own hardware.**
 
-## To publish (needs Pratik's go-ahead)
-1. Create public repo `itspsr/umbrel-app-store`, push this folder's contents to its root.
-2. On an Umbrel: App Store → ⋯ → Community App Stores → add `https://github.com/itspsr/umbrel-app-store`.
-3. Share that URL on bharatbox.cloud / README / releases.
+[![Website](https://img.shields.io/badge/website-bharatbox.cloud-blue)](https://bharatbox.cloud)
+[![GitHub](https://img.shields.io/badge/GitHub-itspsr%2Fbharatbox-black)](https://github.com/itspsr/bharatbox)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-green)](https://github.com/itspsr/bharatbox/blob/main/LICENSE)
+[![Version](https://img.shields.io/badge/version-v3.0.0--beta.1-orange)](https://github.com/itspsr/bharatbox/releases)
 
-## Open test items (need a real umbrelOS device or VM — not done yet)
-- Install from community store → first-run account creation → photo upload → app restart → data persists.
-- PUBLIC_ORIGIN redirects/cookies/push over http and https origins.
-- /api/* whitelist: mobile/desktop client login + upload without Umbrel cookie; confirm nothing sensitive is exposed beyond BharatBox auth.
-- Port 8931 clash check via official linter: in a getumbrel/umbrel-apps fork run `npm run lint:apps -- itspsr-bharatbox --check-images` (folder copied in) and fix any findings.
-- Update flow: bump version + image digests together on each release.
+</div>
+
+This repository is the official **community app store** for [BharatBox](https://bharatbox.cloud) on [Umbrel](https://umbrel.com). Add it to your Umbrel and install BharatBox in one click — no terminal, no manual Docker setup.
+
+BharatBox is a free, open-source, self-hosted alternative to Google Photos and Google Drive. It turns hardware you already own into a private cloud for your family: photo backup and browsing, Drive, Vault, Sheets, Notes, Reminders, and Study Hub — in English, Hindi, and Hinglish, with no monthly software fee.
+
+## Install on Umbrel
+
+1. Open your Umbrel dashboard and go to the **App Store**.
+2. Click **⋯** (top right) → **Community App Stores**.
+3. Add this store URL:
+
+   ```text
+   https://github.com/itspsr/umbrel-app-store
+   ```
+
+4. Open the **BharatBox by itspsr** store, select **BharatBox**, and click **Install**.
+5. After installation, open BharatBox from your Umbrel home screen and create your first account.
+
+> **Beta notice:** BharatBox v3.0.0-beta.1 is a public beta. Please keep an independent second backup of anything important while testing, and report issues on [GitHub](https://github.com/itspsr/bharatbox/issues).
+
+## What's inside
+
+| Path | Purpose |
+| --- | --- |
+| `umbrel-app-store.yml` | Community store definition (store ID: `itspsr`) |
+| `itspsr-bharatbox/umbrel-app.yml` | Umbrel app manifest |
+| `itspsr-bharatbox/docker-compose.yml` | App services, digest-pinned images |
+| `itspsr-bharatbox/exports.sh` | Per-install secrets derived via Umbrel entropy |
+| `assets/` | Store icon and gallery screenshots |
+
+## How it runs
+
+- **Images:** `ghcr.io/itspsr/bharatbox-app` and `ghcr.io/itspsr/bharatbox-storage`, pinned by digest, built for both `linux/amd64` and `linux/arm64` — so it runs on Umbrel Home, Raspberry Pi, and x86 home servers alike.
+- **Data:** Everything lives under the app's data directory on your Umbrel (`data/db`, `data/objects`, `data/redis`, `data/credentials`). Uninstalling through Umbrel follows Umbrel's normal app-data behaviour — back up before removing if you want to keep your files.
+- **Secrets:** Database, storage, auth, and Redis credentials are derived per-install from Umbrel's app entropy; nothing is shared between installations and no default passwords are used.
+- **Access:** The web UI sits behind your Umbrel login. The `/api/*` routes are reachable by BharatBox's own mobile/desktop clients and are protected by BharatBox's own authentication.
+
+## Updating
+
+When a new BharatBox release ships, this store is updated with the new version and image digests, and Umbrel will offer the update like any other app. Your data and accounts carry over.
+
+## Support and feedback
+
+- **Try the demo first:** [bharatbox.cloud/try.html](https://bharatbox.cloud/try.html)
+- **Documentation:** [bharatbox.cloud](https://bharatbox.cloud)
+- **Bug reports and feature requests:** [github.com/itspsr/bharatbox/issues](https://github.com/itspsr/bharatbox/issues)
+- **Source code:** [github.com/itspsr/bharatbox](https://github.com/itspsr/bharatbox)
+
+BharatBox is developed in the open by [@itspsr](https://github.com/itspsr). If it helps your family, a ⭐ on the [main repository](https://github.com/itspsr/bharatbox) helps other families find it.
+
+## License
+
+BharatBox is free and open-source software licensed under [AGPL-3.0](https://github.com/itspsr/bharatbox/blob/main/LICENSE).
