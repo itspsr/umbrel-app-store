@@ -1,0 +1,30 @@
+manifestVersion: 1
+id: itspsr-bharatbox
+name: BharatBox
+tagline: Your family's private cloud on your Umbrel
+icon: https://raw.githubusercontent.com/itspsr/umbrel-app-store/main/assets/icon.png
+category: files
+version: "3.0.0-beta.1"
+port: 8931
+description: >-
+  BharatBox turns your Umbrel into your family's own Google Photos and
+  Drive — Photos, Drive, Vault, Notes, Reminders, Sheets and Study Hub,
+  in English, Hindi and Hinglish, with no monthly fee.
+
+
+  Beta software: keep an independent second backup of anything important.
+developer: Pratik Kumar
+website: https://bharatbox.cloud
+dependencies: []
+repo: https://github.com/itspsr/bharatbox
+support: https://github.com/itspsr/bharatbox/discussions
+gallery:
+  - https://raw.githubusercontent.com/itspsr/umbrel-app-store/main/assets/gallery-1.webp
+  - https://raw.githubusercontent.com/itspsr/umbrel-app-store/main/assets/gallery-2.webp
+  - https://raw.githubusercontent.com/itspsr/umbrel-app-store/main/assets/gallery-3.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+releaseNotes: ""
+submitter: itspsr
+submission: https://github.com/itspsr/umbrel-app-store
